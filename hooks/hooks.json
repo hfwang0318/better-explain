@@ -1,0 +1,28 @@
+{
+  "description": "better-explain: concise per-turn guidance plus opt-in full-skill always-on injection (re-injected after context compaction)",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/inject-context.sh\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/always-on.sh\"",
+            "timeout": 30,
+            "statusMessage": "Checking better-explain always-on flag..."
+          }
+        ]
+      }
+    ]
+  }
+}

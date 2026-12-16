@@ -1,0 +1,6 @@
+# Local working notes and evaluation artifacts (not part of the plugin package)
+prompts/
+evals/
+
+# OS files
+.DS_Store

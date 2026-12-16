@@ -1,0 +1,16 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "better-explain",
+  "description": "面向人的通用回答与沟通准则：结论先行、易懂、按需可视化、可核实、有决策价值。",
+  "owner": {
+    "name": "hfwang"
+  },
+  "plugins": [
+    {
+      "name": "better-explain",
+      "description": "面向人的通用回答与沟通准则，适用于所有对话场景；技术场景加强证据与图表要求。",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
