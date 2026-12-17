@@ -832,6 +832,7 @@
       if (!hasPrevious) {
         try {
           const resp = await fetch("/api/feedback");
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
           const data = await resp.json();
           if (data.reviews) {
             for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
@@ -1249,7 +1250,8 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reviews, status: "in_progress" }),
-      }).then(() => {
+      }).then((resp) => {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
         document.getElementById("feedback-status").textContent = "Saved";
       }).catch(() => {
         // Static mode or server unavailable — no-op on auto-save,
@@ -1281,7 +1283,8 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: payload,
-      }).then(() => {
+      }).then((resp) => {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
         document.getElementById("done-overlay").classList.add("visible");
       }).catch(() => {
         // Server not available (static mode) — download as file
