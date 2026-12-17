@@ -9,11 +9,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
-  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
-    window.__mermaid = mermaid;
-    window.dispatchEvent(new Event('mermaid-ready'));
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      function setup() {
+        if (!window.mermaid) return false;
+        window.mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "loose" });
+        window.__mermaid = window.mermaid;
+        window.dispatchEvent(new Event("mermaid-ready"));
+        return true;
+      }
+      if (!setup()) {
+        var timer = setInterval(function () { if (setup()) clearInterval(timer); }, 100);
+        setTimeout(function () { clearInterval(timer); }, 10000);
+      }
+    })();
   </script>
   <style>
     :root {
@@ -823,6 +833,11 @@
 
     // ---- Init ----
     async function init() {
+      // Static previewers may load vendor scripts asynchronously; wait briefly for marked.
+      const markedDeadline = Date.now() + 4000;
+      while (!window.marked && Date.now() < markedDeadline) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
       // Load saved feedback from server — but only if this isn't a fresh
       // iteration (indicated by previous_feedback being present). When
       // previous feedback exists, the feedback.json on disk is stale from
