@@ -260,4 +260,4 @@ description: 面向人的通用回答与沟通准则，适用于所有对话场�
 
 以上参考文件主要面向技术场景；非技术对话一般不需要加载，直接按核心原则和"适用范围"回答即可。
 
-每轮生效的精简准则在 `hooks/user-prompt-submit.md`，由 `scripts/inject-context.sh` 经 UserPromptSubmit hook 注入；`scripts/install-hook.sh` 用于安装。若启用了 Always-on flag（`~/.claude/.better-explain-always`），常驻准则 `hooks/always-on.md` 会在会话启动及上下文压缩后由 `scripts/always-on.sh` 自动重新注入（控制在 hook 长度上限内，不会截断）。
+每轮生效的精简准则在 `hooks/user-prompt-submit.md`，由 `scripts/inject-context.sh` 经 UserPromptSubmit hook 注入；`scripts/install-hook.sh` 用于安装。若启用了 Always-on flag（`~/.claude/.better-explain-always`），完整的 `SKILL.md` 会在会话启动及上下文压缩后由 `scripts/always-on.sh` 分成多个部分经 `SessionStart` hook 自动重新注入（每部分都低于单条 hook 的长度上限，不会被截断）；`references/` 仍按任务按需加载。

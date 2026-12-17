@@ -1,5 +1,5 @@
 {
-  "description": "better-explain: concise per-turn guidance plus opt-in compact always-on ruleset injection (re-injected after context compaction)",
+  "description": "better-explain: concise per-turn guidance plus opt-in full-skill always-on injection (split across hooks to stay under per-hook limits, re-injected after context compaction)",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -17,9 +17,24 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/always-on.sh\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/always-on.sh\" 1",
             "timeout": 30,
             "statusMessage": "Checking better-explain always-on flag..."
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/always-on.sh\" 2",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/always-on.sh\" 3",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/always-on.sh\" 4",
+            "timeout": 30
           }
         ]
       }

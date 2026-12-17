@@ -2,7 +2,7 @@
 # Install/uninstall the better-explain skill link and hooks in Claude Code settings.
 # Installs:
 #   - UserPromptSubmit hook: concise always-on contract each turn (inject-context.sh)
-#   - SessionStart hook (startup|resume|clear|compact): compact always-on ruleset injection
+#   - SessionStart hook (startup|resume|clear|compact): full always-on ruleset injection
 #     when the opt-in flag file `.better-explain-always` exists (always-on.sh)
 # Set CLAUDE_HOME / CLAUDE_CONFIG_DIR to override ~/.claude (useful for testing).
 # Usage: ./scripts/install-hook.sh [--uninstall]
@@ -17,7 +17,6 @@ SETTINGS="$CLAUDE_DIR/settings.json"
 INJECT="$SKILL_DIR/scripts/inject-context.sh"
 ALWAYS="$SKILL_DIR/scripts/always-on.sh"
 COMMAND="bash \"$INJECT\""
-ALWAYS_COMMAND="sh \"$ALWAYS\""
 MODE="${1:-install}"
 
 if ! command -v python3 >/dev/null 2>&1; then
@@ -94,14 +93,14 @@ fi
 
 chmod +x "$SKILL_DIR/scripts/inject-context.sh" "$SKILL_DIR/scripts/always-on.sh"
 
-python3 - "$SETTINGS" "$COMMAND" "$ALWAYS_COMMAND" <<'PY'
+python3 - "$SETTINGS" "$COMMAND" "$ALWAYS" <<'PY'
 import json
 import os
 import shutil
 import sys
 import time
 
-settings_path, command, always_command = sys.argv[1], sys.argv[2], sys.argv[3]
+settings_path, command, always_script = sys.argv[1], sys.argv[2], sys.argv[3]
 
 data = {}
 if os.path.exists(settings_path):
@@ -114,32 +113,43 @@ if os.path.exists(settings_path):
 hooks = data.setdefault("hooks", {})
 
 
-def upsert(event, script_name, hook_command, matcher=None, timeout=None):
+def upsert(event, script_name, hook_commands, matcher=None, timeout=None):
+    if isinstance(hook_commands, str):
+        hook_commands = [hook_commands]
     groups = hooks.setdefault(event, [])
-    found = False
+
+    # Drop existing better-explain hooks for this script, then recreate the group.
     for group in groups:
-        for hook in group.get("hooks", []):
-            cmd = hook.get("command", "")
-            if "better-explain" in cmd and script_name in cmd:
-                hook["type"] = "command"
-                hook["command"] = hook_command
-                if timeout is not None:
-                    hook["timeout"] = timeout
-                found = True
-    if not found:
-        entry = {"hooks": [{"type": "command", "command": hook_command}]}
-        if matcher:
-            entry["matcher"] = matcher
-        if timeout is not None:
-            entry["hooks"][0]["timeout"] = timeout
-        groups.append(entry)
+        kept = [
+            hook for hook in group.get("hooks", [])
+            if not (
+                "better-explain" in hook.get("command", "")
+                and script_name in hook.get("command", "")
+            )
+        ]
+        group["hooks"] = kept
+    groups[:] = [group for group in groups if group.get("hooks")]
+
+    entry = {
+        "hooks": [
+            {
+                "type": "command",
+                "command": hook_command,
+                **({"timeout": timeout} if timeout is not None else {}),
+            }
+            for hook_command in hook_commands
+        ]
+    }
+    if matcher:
+        entry["matcher"] = matcher
+    groups.append(entry)
 
 
 upsert("UserPromptSubmit", "inject-context.sh", command)
 upsert(
     "SessionStart",
     "always-on.sh",
-    always_command,
+    [f'sh "{always_script}" {part}' for part in range(1, 5)],
     matcher="startup|resume|clear|compact",
     timeout=30,
 )
