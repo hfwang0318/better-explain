@@ -2,8 +2,8 @@
 # Install/uninstall the better-explain skill link and hooks in Claude Code settings.
 # Installs:
 #   - UserPromptSubmit hook: concise always-on contract each turn (inject-context.sh)
-#   - SessionStart hook (startup|resume|clear|compact): full SKILL.md injection when
-#     the opt-in flag file `.better-explain-always` exists (always-on.sh)
+#   - SessionStart hook (startup|resume|clear|compact): compact always-on ruleset injection
+#     when the opt-in flag file `.better-explain-always` exists (always-on.sh)
 # Set CLAUDE_HOME / CLAUDE_CONFIG_DIR to override ~/.claude (useful for testing).
 # Usage: ./scripts/install-hook.sh [--uninstall]
 set -euo pipefail

@@ -30,10 +30,11 @@ better-explain/
 │       └── grounding-checklist.md  # 查证流程、专项核对动作与真实性守则
 ├── hooks/
 │   ├── hooks.json                  # 插件自动注册的 UserPromptSubmit + SessionStart hooks
-│   └── user-prompt-submit.md       # 每轮注入的精简沟通准则
+│   ├── user-prompt-submit.md       # 每轮注入的精简沟通准则
+│   └── always-on.md                # Always-on 注入的常驻完整准则（约 4.4k 字符）
 └── scripts/
     ├── inject-context.sh           # UserPromptSubmit hook 脚本（每轮精简准则）
-    ├── always-on.sh                # SessionStart hook 脚本（flag 存在时注入完整 SKILL.md）
+    ├── always-on.sh                # SessionStart hook 脚本（flag 存在时注入常驻准则）
     └── install-hook.sh             # 手动安装/卸载（不使用插件市场时的备选）
 ```
 
@@ -65,7 +66,7 @@ claude plugin install better-explain@better-explain
 - `skills/better-explain/SKILL.md` 及 `references/`（按需读取）
 - `hooks/hooks.json` 注册的两条 hook：
   - `UserPromptSubmit`：每轮运行 `scripts/inject-context.sh`，注入精简沟通准则
-  - `SessionStart`（`startup|resume|clear|compact`）：运行 `scripts/always-on.sh`，仅在 flag 文件存在时注入完整技能正文
+  - `SessionStart`（`startup|resume|clear|compact`）：运行 `scripts/always-on.sh`，仅在 flag 文件存在时注入常驻准则 `hooks/always-on.md`
 
 卸载或停用：
 
@@ -118,7 +119,7 @@ touch ~/.claude/.better-explain-always
 touch "$CLAUDE_CONFIG_DIR/.better-explain-always"
 ```
 
-启用后，`SessionStart` hook 会在会话启动、恢复、清除以及**上下文压缩（compact）后**重新注入完整的 `SKILL.md` 正文（自动去掉 YAML frontmatter），而不是依赖压缩摘要，因此压缩后规则仍然完整。未创建该文件时 hook 静默退出，不改变默认行为。
+启用后，`SessionStart` hook 会在会话启动、恢复、清除以及**上下文压缩（compact）后**重新注入常驻准则 `hooks/always-on.md`。它约 4.4k 字符、90 余行，远低于 Claude Code hook 的 8000 字符 / 200 行 `additionalContext` 上限，因此不会被自动截断；更详细的展开方法和示例仍可从 `SKILL.md` 与 `references/` 按需加载。未创建该文件时 hook 静默退出，不改变默认行为。
 
 关闭常驻：
 
@@ -135,5 +136,5 @@ CLAUDE_CONFIG_DIR=/tmp/claude-test sh scripts/always-on.sh | head -20
 ## 工作方式
 
 - **每轮轻量层**：`hooks/user-prompt-submit.md` 每轮注入约十余行准则，开销很小，覆盖所有对话场景（技术解释、方案选择、日常问答、建议、汇报、写作与整理）；简单问题直接答，不强行套模板。
-- **完整技能层**：遇到复杂讲解、方案决策或故障复盘时，Agent 加载 `SKILL.md`，并按任务只加载 1 个主参考（见 SKILL.md 的参考文件表），不必通读全部 `references/`。若启用了 Always-on flag，完整 `SKILL.md` 会在每个新会话及上下文压缩后自动重新注入，覆盖全部对话场景。
+- **完整技能层**：遇到复杂讲解、方案决策或故障复盘时，Agent 加载 `SKILL.md`，并按任务只加载 1 个主参考（见 SKILL.md 的参考文件表），不必通读全部 `references/`。若启用了 Always-on flag，常驻准则 `hooks/always-on.md` 会在每个新会话及上下文压缩后自动重新注入，覆盖全部对话场景。
 - 技能与 hook 均要求先查实事实再表达；技术任务的输出默认包含"技术细节与证据"供追溯。

@@ -1,5 +1,5 @@
 {
-  "description": "better-explain: concise per-turn guidance plus opt-in full-skill always-on injection (re-injected after context compaction)",
+  "description": "better-explain: concise per-turn guidance plus opt-in compact always-on ruleset injection (re-injected after context compaction)",
   "hooks": {
     "UserPromptSubmit": [
       {
